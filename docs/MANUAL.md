@@ -26,7 +26,7 @@ pip install -r requirements.txt
 ```bash
 python -m monitor
 ```
-Tarda alrededor de un minuto. Al terminar tendrás:
+Tarda alrededor de un minuto. Para repetir el experimento con 12 sorteos, que es el resultado del README, usa `python -m monitor.draws` (`reports/draws.md`). Al terminar tendrás:
 
 | Archivo | Contenido |
 |---|---|
@@ -40,7 +40,7 @@ Tarda alrededor de un minuto. Al terminar tendrás:
 ## 5. Cómo leer el reporte
 - **Fallas avisadas:** con alarma entre 72 horas y 1 hora antes.
 - **Aviso (mediana):** cuántas horas antes, con tope de 72.
-- **Falsas alarmas:** episodios que no preceden a ninguna falla. Alarmas separadas por menos de 12 horas cuentan como una.
+- **Falsas alarmas:** episodios que no preceden a ninguna falla. Alarmas separadas por menos de 12 horas cuentan como una; una alarma continua se cuenta de nuevo cada 72 horas.
 - **0/9** en una columna: ninguna de las 9 fallas de ese tipo se avisó.
 
 ## 6. Cambiar la configuración
@@ -52,7 +52,7 @@ Tarda alrededor de un minuto. Al terminar tendrás:
 | Fallas simuladas | `GRADUAL`, `UNSEEN` en `monitor/simulate.py` |
 
 ## 7. Usarlo con datos reales
-Necesitas un archivo con las columnas `machine, time, state, load, ambient, vibration, temperature, current, pressure` (cada 5 minutos) y otro con `machine, time, kind` de las fallas pasadas. Cambia `simulate()` por tu lectura de datos. Antes revisa: que los sensores estén calibrados, que las fechas de falla sean confiables y que tengas permiso para usar los datos.
+Necesitas un archivo con las columnas `machine, time, state, load, ambient, vibration, temperature, current, pressure, units, ideal_units, scrap` (cada 5 minutos, ordenado por máquina y hora; `state` es `running`, `failure` o `planned_stop`) y otro con `machine, time, kind` de las fallas pasadas. Cambia `simulate()` por tu lectura de datos. Antes revisa: que los sensores estén calibrados, que las fechas de falla sean confiables y que tengas permiso para usar los datos.
 
 ## 8. Pruebas
 ```bash

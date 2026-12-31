@@ -40,7 +40,9 @@ def chart(readings, failures, rows):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    f = failures[failures.kind == "bearing"].iloc[0]
+    if failures.empty:
+        return
+    f = failures.sort_values("kind", key=lambda k: k != "bearing", kind="stable").iloc[0]  # a bearing failure if there is one
     w = readings[(readings.machine == f.machine) & readings.time.between(f.time - pd.Timedelta(days=8), f.time)]
     alarms = next(a for n, _, a in rows if n == "control_chart")
     near = alarms[(alarms.machine == f.machine) & (alarms.end >= f.time - pd.Timedelta(hours=72)) & (alarms.start <= f.time)]
@@ -49,7 +51,7 @@ def chart(readings, failures, rows):
     ax.axvline(f.time, color="#C0392B", lw=2, label="failure")
     if len(near):
         ax.axvline(max(near.start.min(), f.time - pd.Timedelta(hours=72)), color="#E67E22", ls="--", lw=2, label="alarm active (counted from at most 72 h before)")
-    ax.set_title(f"{f.machine}: the 8 days before a bearing failure (simulated)")
+    ax.set_title(f"{f.machine}: the 8 days before a {f.kind} failure (simulated)")
     ax.legend(loc="upper left")
     fig.autofmt_xdate()
     fig.tight_layout()

@@ -17,7 +17,15 @@ def episodes(readings: pd.DataFrame, score: pd.Series, threshold: float) -> pd.D
     return hot.groupby(group).agg(machine=("machine", "first"), start=("time", "min"), end=("time", "max")).reset_index(drop=True)
 
 
+def _pieces(alarms: pd.DataFrame) -> pd.DataFrame:
+    """Cut long episodes every USEFUL hours, so an alarm that never turns off pays for the time it warns of nothing."""
+    out = [(a.machine, s, min(s + USEFUL, a.end)) for a in alarms.itertuples()
+           for s in pd.date_range(a.start, a.end, freq=USEFUL) if s < a.end or s == a.start]
+    return pd.DataFrame(out, columns=["machine", "start", "end"])
+
+
 def evaluate(alarms: pd.DataFrame, failures: pd.DataFrame, machine_months: float) -> dict:
+    alarms = _pieces(alarms)
     used = np.zeros(len(alarms), dtype=bool)
     detected, leads, by_kind = 0, [], {}
     for f in failures.itertuples():

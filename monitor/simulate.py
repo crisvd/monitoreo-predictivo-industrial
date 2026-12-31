@@ -70,7 +70,7 @@ def simulate(seed: int, machines: int = 12, days: int = 60, unseen: bool = False
         for s in SENSORS:
             idx = rng.integers(0, n, size=days // 6)
             sens[s][idx] += rng.uniform(3, 6, size=len(idx)) * sens[s].std() * 0.5
-        planned = ((t % PER_DAY) < (6 * 60 // STEP_MIN)) & ((t // PER_DAY) % 7 == 6)  # Sunday night
+        planned = ((t % PER_DAY) < (6 * 60 // STEP_MIN)) & ((start.day_of_week + t // PER_DAY) % 7 == 6)  # Sundays, 00:00 to 06:00
         running = ~down & ~planned
         speed = np.where(running, np.clip(rng.normal(0.93, 0.04, n), 0.6, 1.0), 0.0)
         units = np.round(load * 40 * speed).astype(int)

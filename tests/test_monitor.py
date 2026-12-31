@@ -76,3 +76,30 @@ def test_oee_is_the_product_and_stays_in_range():
     o = oee(data)
     assert o.oee.between(0, 1).all()
     assert (o.oee - o.availability * o.performance * o.quality).abs().max() == pytest.approx(0)
+
+
+def test_alarm_that_never_turns_off_is_mostly_false():
+    r = evaluate(alarms((-620, 100)), FAIL, 1.0)  # 30 days on, one failure: ten 72 h pieces, two touch the window
+    assert (r["detected"], r["false_alarms"]) == (1, 8)
+
+
+def test_planned_stops_fall_on_sundays():
+    data, _ = simulate(6, machines=1, days=20)
+    assert set(data.time[data.state == "planned_stop"].dt.day_name()) == {"Sunday"}
+
+
+def test_chart_works_without_a_bearing_failure(tmp_path, monkeypatch):
+    from monitor import __main__ as cli
+    (tmp_path / "reports").mkdir()
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    data, _ = simulate(7, machines=1, days=20)
+    cli.chart(data, FAIL.assign(kind="blockage"), [("control_chart", {}, alarms((60, 61)))])
+    assert (tmp_path / "reports" / "example.png").exists()
+
+
+def test_draws_table_adds_up_the_draws():
+    from monitor.__main__ import LABELS
+    from monitor.draws import table
+    row = {"false": 0.5, "new": (4, 0), "sudden": (1, 0), "known": (10, 9)}
+    out = table([[{**row, "detector": n} for n in LABELS], [{**row, "detector": n, "new": (2, 2), "false": 1.5} for n in LABELS]])
+    assert "| 18/20 | 2/6 | 1 / 1 | 0/2 | 1.00 (1.50) | 1/2 |" in out

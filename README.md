@@ -10,24 +10,26 @@ Twelve simulated machines report vibration, temperature, current and pressure ev
 
 ![Vibration before a bearing failure](reports/example.png)
 
-## Result on unseen data
+## Result: 12 independent draws
 
-The test set uses a new seed and adds a fault type (`seal_leak`) that no detector saw.
+Each draw has its own training, validation and test data. The test data adds a fault type (`seal_leak`) that no detector ever saw.
 
-| Detector | Failures caught | Median warning | False alarms / machine-month | Unseen fault |
-|---|---|---|---|---|
-| Fixed limits (common practice) | 32/37 | 29.5 h | 1.54 | 9/9 |
-| Control chart (EWMA) | 34/37 | 67.1 h | 1.88 | 9/9 |
-| Isolation Forest | 23/37 | 22.3 h | 0.12 | **0/9** |
-| Supervised (fails within 48 h?) | 25/37 | 49.6 h | 0.71 | **0/9** |
+| Detector | Known faults | New fault | Draws over the false alarm budget |
+|---|---|---|---|
+| Fixed limits (common practice) | 218/296 | 74/88 | 2 of 12 |
+| **Control chart (EWMA)** | **292/296** | **88/88** | 1 of 12 (1.04 against a limit of 1) |
+| Isolation Forest | 293/296 | 26/88 | 0 of 12 |
+| Supervised (fails within 48 h?) | 296/296 | **1/88** | 0 of 12 |
 
 **What this says**
-- On validation, Isolation Forest looked best: 33/38 with zero false alarms. On the test set it missed **every** new fault. Picking a model on validation alone would have been a mistake.
-- The two methods that caught the new fault **broke the false alarm budget** they were tuned for.
-- Sudden failures, with no warning signs, were almost never caught (at most 1 of 4). No sensor model can predict what leaves no trace.
-- No detector wins. A sensible next step is to combine a quiet model with a simple statistical net, and test it on a **new** seed.
+- **The simplest statistical method was the best overall.** The control chart matched the machine learning models on known faults and was the only one to catch every new fault.
+- **The supervised model is perfect on what it was shown and blind to the rest**: 296 of 296 known faults, 1 of 88 new ones.
+- **Isolation Forest is all or nothing**: it caught every new fault in 4 draws and none in the other 8. Testing it once would tell you whatever that draw happened to say.
+- Sudden failures, with no warning signs, were practically never caught (at most 1 of 57).
 
-Full tables: [reports/results.md](reports/results.md).
+**A mistake worth reading.** The first version of this project used a single draw and concluded that no detector wins. Correcting an unrelated bug (the weekly stop fell on the wrong weekday) changed the random draw, and Isolation Forest went from 0/9 to 9/9 new faults. That is why the experiment is now repeated 12 times.
+
+Full tables: [12 draws](reports/draws.md) · [one draw in detail](reports/results.md).
 
 ## Quick start
 
@@ -35,7 +37,8 @@ Full tables: [reports/results.md](reports/results.md).
 python -m venv .venv
 .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-python -m monitor             # reports/ and data/powerbi/*.csv
+python -m monitor             # one draw in detail: reports/ and data/powerbi/*.csv
+python -m monitor.draws       # the 12 draws above (about a minute on 4 cores)
 ```
 
 [Manual](docs/MANUAL.md) · [Why each decision](docs/DECISIONES.md) · [Power BI dashboard](docs/POWERBI.md) (Spanish)
@@ -45,7 +48,7 @@ python -m monitor             # reports/ and data/powerbi/*.csv
 - **All data is simulated**, and the same author wrote the simulator and the detectors. This shows the method, not performance on a real plant.
 - Detectors assume the first 5 days of each machine are healthy.
 - Every detector, including the unsupervised ones, uses past failure dates to leave the days before a failure out of its "healthy" data.
-- One validation seed and one test seed: the counts would move with another draw.
+- The simulator makes load affect the sensors in a straight line, which is exactly what the control chart assumes. On a real plant its advantage could shrink.
 - The Power BI dashboard is documented; no `.pbix` file is included.
 
 MIT license. Built with AI assistance: see [AI-USAGE.md](AI-USAGE.md).

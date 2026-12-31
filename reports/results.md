@@ -8,16 +8,16 @@ Thresholds are chosen on the validation set (at most 1 false alarm per machine-m
 
 | Detector | Failures caught | Median warning (h) | False alarms per machine-month | bearing | overheat | blockage | seal_leak | sudden |
 |---|---|---|---|---|---|---|---|---|
-| Fixed limits | 29/38 | 25.0 | 0.88 | 11/11 | 10/12 | 7/10 | - | 1/5 |
-| Control chart (EWMA) | 34/38 | 40.9 | 0.79 | 11/11 | 12/12 | 10/10 | - | 1/5 |
-| Isolation Forest | 33/38 | 20.4 | 0.0 | 11/11 | 12/12 | 10/10 | - | 0/5 |
-| Supervised (48 h) | 34/38 | 44.7 | 0.71 | 11/11 | 12/12 | 10/10 | - | 1/5 |
+| Fixed limits | 30/37 | 11.9 | 0.0 | 11/11 | 9/9 | 10/11 | - | 0/6 |
+| Control chart (EWMA) | 34/37 | 34.9 | 0.71 | 11/11 | 9/9 | 11/11 | - | 3/6 |
+| Isolation Forest | 34/37 | 34.6 | 0.67 | 11/11 | 9/9 | 11/11 | - | 3/6 |
+| Supervised (48 h) | 33/37 | 34.6 | 0.08 | 11/11 | 9/9 | 11/11 | - | 2/6 |
 
 ## Test (new seed, plus a fault type never seen before: seal_leak)
 
 | Detector | Failures caught | Median warning (h) | False alarms per machine-month | bearing | overheat | blockage | seal_leak | sudden |
 |---|---|---|---|---|---|---|---|---|
-| Fixed limits | 32/37 | 29.5 | 1.54 | 12/12 | 8/8 | 3/4 | 9/9 | 0/4 |
-| Control chart (EWMA) | 34/37 | 67.1 | 1.88 | 12/12 | 8/8 | 4/4 | 9/9 | 1/4 |
-| Isolation Forest | 23/37 | 22.3 | 0.12 | 11/12 | 8/8 | 4/4 | 0/9 | 0/4 |
-| Supervised (48 h) | 25/37 | 49.6 | 0.71 | 12/12 | 8/8 | 4/4 | 0/9 | 1/4 |
+| Fixed limits | 26/37 | 32.4 | 0.04 | 11/11 | 7/8 | 0/3 | 8/9 | 0/6 |
+| Control chart (EWMA) | 31/37 | 72.0 | 0.96 | 11/11 | 8/8 | 3/3 | 9/9 | 0/6 |
+| Isolation Forest | 31/37 | 71.1 | 0.96 | 11/11 | 8/8 | 3/3 | 9/9 | 0/6 |
+| Supervised (48 h) | 22/37 | 43.8 | 0.04 | 11/11 | 8/8 | 3/3 | 0/9 | 0/6 |

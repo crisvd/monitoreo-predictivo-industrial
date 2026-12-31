@@ -8,22 +8,26 @@ Doce máquinas simuladas reportan vibración, temperatura, corriente y presión 
 
 ![Vibración antes de una falla de rodamiento](reports/example.png)
 
-## Resultado en datos nuevos
+## Resultado: 12 sorteos independientes
 
-La prueba usa otra semilla y agrega un tipo de falla (`seal_leak`, fuga de sello) que ningún detector vio.
+Cada sorteo tiene sus propios datos de entrenamiento, validación y prueba. La prueba agrega una falla (`seal_leak`, fuga de sello) que ningún detector vio.
 
-| Detector | Fallas avisadas | Aviso (mediana) | Falsas alarmas por máquina-mes | Falla nueva |
-|---|---|---|---|---|
-| Límites fijos (lo habitual) | 32/37 | 29,5 h | 1,54 | 9/9 |
-| Carta de control (EWMA) | 34/37 | 67,1 h | 1,88 | 9/9 |
-| Isolation Forest | 23/37 | 22,3 h | 0,12 | **0/9** |
-| Supervisado (¿falla en 48 h?) | 25/37 | 49,6 h | 0,71 | **0/9** |
+| Detector | Fallas conocidas | Falla nueva | Sorteos sobre el límite de falsas alarmas |
+|---|---|---|---|
+| Límites fijos (lo habitual) | 218/296 | 74/88 | 2 de 12 |
+| **Carta de control (EWMA)** | **292/296** | **88/88** | 1 de 12 (1,04 contra un límite de 1) |
+| Isolation Forest | 293/296 | 26/88 | 0 de 12 |
+| Supervisado (¿falla en 48 h?) | 296/296 | **1/88** | 0 de 12 |
 
 **Qué dice**
-- En validación, Isolation Forest parecía el mejor: 33/38 sin falsas alarmas. En la prueba no vio **ninguna** falla nueva. Elegir el modelo solo con validación habría sido un error.
-- Los dos que sí la vieron **rompieron el límite de falsas alarmas** con el que se ajustaron.
-- Las fallas repentinas, sin síntomas previos, casi nunca se avisaron (a lo más 1 de 4).
-- Ningún detector gana. El paso siguiente sería combinar un modelo silencioso con una red estadística simple y probarlo con una semilla **nueva**.
+- **El método estadístico más simple fue el mejor en conjunto:** igualó a los modelos en las fallas conocidas y fue el único que vio todas las nuevas.
+- **El supervisado es perfecto en lo que le enseñaron y ciego al resto.**
+- **Isolation Forest es todo o nada:** vio todas las fallas nuevas en 4 sorteos y ninguna en los otros 8.
+- Las fallas repentinas, sin síntomas, prácticamente nunca se avisaron (a lo más 1 de 57).
+
+**Un error que vale la pena leer.** La primera versión usó un solo sorteo y concluyó que ningún detector ganaba. Al corregir un error sin relación (el día de la parada semanal) cambió el sorteo, e Isolation Forest pasó de 0/9 a 9/9 fallas nuevas. Por eso ahora el experimento se repite 12 veces.
+
+Tablas completas: [12 sorteos](reports/draws.md) · [un sorteo en detalle](reports/results.md).
 
 ## Documentación
 
@@ -33,4 +37,4 @@ La prueba usa otra semilla y agrega un tipo de falla (`seal_leak`, fuga de sello
 
 ## Límites
 
-Los datos son **simulados** y el mismo autor escribió el simulador y los detectores: muestra el método, no el rendimiento en una planta real. Se asume que los primeros 5 días de cada máquina son sanos. No se incluye un archivo `.pbix`.
+Los datos son **simulados** y el mismo autor escribió el simulador y los detectores: muestra el método, no el rendimiento en una planta real. Se asume que los primeros 5 días de cada máquina son sanos. Todos los detectores, incluso los no supervisados, usan las fechas de fallas pasadas para excluir de sus datos "sanos" los días previos a cada una. El simulador hace que la carga afecte a los sensores en línea recta, justo lo que supone la carta de control: en una planta real su ventaja podría ser menor. No se incluye un archivo `.pbix`.
