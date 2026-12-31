@@ -11,7 +11,7 @@ Para comparar formas de avisar fallas de máquinas **antes** de que ocurran, y m
 5. Entrega un reporte, una gráfica y archivos CSV para Power BI.
 
 ## 3. Instalación
-Necesitas [Python 3.13](https://www.python.org/downloads/) y [Git](https://git-scm.com/).
+Necesitas [Python 3.12 o 3.13](https://www.python.org/downloads/) y [Git](https://git-scm.com/).
 
 ```bash
 git clone https://github.com/crisvd/monitoreo-predictivo-industrial
@@ -65,4 +65,4 @@ python -m pytest
 |---|---|
 | PowerShell no deja activar el entorno | Usa `.venv\Scripts\python -m monitor`, sin activar |
 | `No module named monitor` | Ejecuta desde la carpeta del proyecto |
-| Falla al instalar paquetes | Revisa que sea Python 3.13 |
+| Falla al instalar paquetes | Revisa que sea Python 3.12 o 3.13 |
